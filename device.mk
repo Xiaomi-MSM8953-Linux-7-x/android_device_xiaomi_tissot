@@ -32,7 +32,8 @@ PRODUCT_PACKAGES += \
     android.hardware.boot-service.qti \
     android.hardware.boot-service.qti.recovery
 
-$(call soong_config_set_bool,QTI_GPT_UTILS,USE_BSG_FRAMEWORK,false)
+# Mainline kernel headers: no scsi/ufs/ioctl.h, the BSG ones are there
+$(call soong_config_set_bool,QTI_GPT_UTILS,USE_BSG_FRAMEWORK,true)
 
 # Audio configuration
 PRODUCT_COPY_FILES += \

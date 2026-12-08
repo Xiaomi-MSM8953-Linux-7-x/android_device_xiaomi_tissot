@@ -17,7 +17,9 @@ BOARD_USES_RECOVERY_AS_BOOT := true
 TARGET_NO_RECOVERY := true
 
 # Kernel
-TARGET_KERNEL_CONFIG += vendor/tissot.config
+# The stock bootloader picks the DTB appended to the kernel by board id
+BOARD_KERNEL_APPEND_DTBS := qcom/msm8953-xiaomi-tissot.dtb
+TARGET_KERNEL_CONFIG += tissot.config
 
 # A/B
 AB_OTA_PARTITIONS += \
