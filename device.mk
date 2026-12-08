@@ -43,8 +43,10 @@ PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/audio/mixer_paths_mtp.xml:$(TARGET_COPY_OUT_VENDOR)/etc/mixer_paths.xml
 
 # Camera
-PRODUCT_PACKAGES += \
-    camera.msm8953
+# The Qualcomm camera HAL needs the camera_v2 UAPI headers, which the mainline
+# kernel does not have yet
+#PRODUCT_PACKAGES += \
+#    camera.msm8953
 
 # ConsumerIr
 PRODUCT_PACKAGES += \
