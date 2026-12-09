@@ -1,0 +1,195 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+     Copyright (C) 2026 The LineageOS Project
+
+     Licensed under the Apache License, Version 2.0 (the "License");
+     you may not use this file except in compliance with the License.
+     You may obtain a copy of the License at
+
+          http://www.apache.org/licenses/LICENSE-2.0
+
+     Unless required by applicable law or agreed to in writing, software
+     distributed under the License is distributed on an "AS IS" BASIS,
+     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+     See the License for the specific language governing permissions and
+     limitations under the License.
+
+     TinyHAL configuration for the Mi A1 on the mainline kernel: the Q6
+     ASM/ADM/AFE path of the ADSP into the internal codec of the SoC and
+     the PM8953 (msm8916-wcd digital and analog) and into a MAX98927.
+
+     Playback runs from MultiMedia1 (pcm 0), capture into MultiMedia2
+     (pcm 1). The earpiece and the headphones are on the internal codec
+     behind PRI_MI2S_RX, the loudspeaker is the MAX98927 on QUIN_MI2S_RX
+     and the microphones come in on TERT_MI2S_TX. The output device paths
+     therefore switch the back end of the DSP along with the codec route,
+     for the media stream and for the voice call session alike.
+
+     q6asm-dai only takes periods and buffers in steps of 480 frames, so the
+     streams ask for such a size.
+-->
+<audiohal>
+    <mixer card="0">
+        <init>
+            <ctl name="PRI_MI2S_RX Audio Mixer MultiMedia1" val="0"/>
+            <ctl name="QUIN_MI2S_RX Audio Mixer MultiMedia1" val="0"/>
+            <ctl name="MultiMedia2 Mixer TERT_MI2S_TX" val="0"/>
+            <ctl name="PRI_MI2S_RX Voice Mixer VoiceMMode1" val="0"/>
+            <ctl name="QUIN_MI2S_RX Voice Mixer VoiceMMode1" val="0"/>
+            <ctl name="VoiceMMode1 Capture Mixer TERT_MI2S_TX" val="0"/>
+            <ctl name="RX1 Digital Volume" val="84"/>
+            <ctl name="RX2 Digital Volume" val="84"/>
+            <ctl name="TX1 Digital Volume" val="84"/>
+            <ctl name="CIC1 MUX" val="AMIC"/>
+            <ctl name="Boost Output Voltage" val="8.5V"/>
+            <ctl name="Speaker Volume" val="5"/>
+            <ctl name="Digital Volume" val="56"/>
+        </init>
+    </mixer>
+
+    <device name="global">
+        <path name="pcm_in_en">
+            <ctl name="MultiMedia2 Mixer TERT_MI2S_TX" val="1"/>
+        </path>
+        <path name="pcm_in_dis">
+            <ctl name="MultiMedia2 Mixer TERT_MI2S_TX" val="0"/>
+        </path>
+        <path name="voice_mmode1_en">
+            <ctl name="VoiceMMode1 Capture Mixer TERT_MI2S_TX" val="1"/>
+        </path>
+        <path name="voice_mmode1_dis">
+            <ctl name="VoiceMMode1 Capture Mixer TERT_MI2S_TX" val="0"/>
+        </path>
+    </device>
+
+    <device name="earpiece">
+        <path name="on">
+            <ctl name="RX1 MIX1 INP1" val="RX1"/>
+            <ctl name="RDAC2 MUX" val="RX1"/>
+            <ctl name="EAR_S" val="Switch"/>
+            <ctl name="PRI_MI2S_RX Audio Mixer MultiMedia1" val="1"/>
+            <ctl name="PRI_MI2S_RX Voice Mixer VoiceMMode1" val="1"/>
+        </path>
+        <path name="off">
+            <ctl name="PRI_MI2S_RX Voice Mixer VoiceMMode1" val="0"/>
+            <ctl name="PRI_MI2S_RX Audio Mixer MultiMedia1" val="0"/>
+            <ctl name="EAR_S" val="ZERO"/>
+            <ctl name="RX1 MIX1 INP1" val="ZERO"/>
+        </path>
+    </device>
+
+    <!-- The MAX98927 takes both channels and plays their mix -->
+    <device name="speaker">
+        <path name="on">
+            <ctl name="QUIN_MI2S_RX Audio Mixer MultiMedia1" val="1"/>
+            <ctl name="QUIN_MI2S_RX Voice Mixer VoiceMMode1" val="1"/>
+        </path>
+        <path name="off">
+            <ctl name="QUIN_MI2S_RX Voice Mixer VoiceMMode1" val="0"/>
+            <ctl name="QUIN_MI2S_RX Audio Mixer MultiMedia1" val="0"/>
+        </path>
+    </device>
+
+    <device name="headphone">
+        <path name="on">
+            <ctl name="RX1 MIX1 INP1" val="RX1"/>
+            <ctl name="RX2 MIX1 INP1" val="RX2"/>
+            <ctl name="RDAC2 MUX" val="RX2"/>
+            <ctl name="HPHL" val="Switch"/>
+            <ctl name="HPHR" val="Switch"/>
+            <ctl name="PRI_MI2S_RX Audio Mixer MultiMedia1" val="1"/>
+            <ctl name="PRI_MI2S_RX Voice Mixer VoiceMMode1" val="1"/>
+        </path>
+        <path name="off">
+            <ctl name="PRI_MI2S_RX Voice Mixer VoiceMMode1" val="0"/>
+            <ctl name="PRI_MI2S_RX Audio Mixer MultiMedia1" val="0"/>
+            <ctl name="HPHL" val="ZERO"/>
+            <ctl name="HPHR" val="ZERO"/>
+            <ctl name="RX1 MIX1 INP1" val="ZERO"/>
+            <ctl name="RX2 MIX1 INP1" val="ZERO"/>
+        </path>
+    </device>
+
+    <device name="headset">
+        <path name="on">
+            <ctl name="RX1 MIX1 INP1" val="RX1"/>
+            <ctl name="RX2 MIX1 INP1" val="RX2"/>
+            <ctl name="RDAC2 MUX" val="RX2"/>
+            <ctl name="HPHL" val="Switch"/>
+            <ctl name="HPHR" val="Switch"/>
+            <ctl name="PRI_MI2S_RX Audio Mixer MultiMedia1" val="1"/>
+            <ctl name="PRI_MI2S_RX Voice Mixer VoiceMMode1" val="1"/>
+        </path>
+        <path name="off">
+            <ctl name="PRI_MI2S_RX Voice Mixer VoiceMMode1" val="0"/>
+            <ctl name="PRI_MI2S_RX Audio Mixer MultiMedia1" val="0"/>
+            <ctl name="HPHL" val="ZERO"/>
+            <ctl name="HPHR" val="ZERO"/>
+            <ctl name="RX1 MIX1 INP1" val="ZERO"/>
+            <ctl name="RX2 MIX1 INP1" val="ZERO"/>
+        </path>
+    </device>
+
+    <!-- Handset microphone on AMIC1 -->
+    <device name="mic">
+        <path name="on">
+            <ctl name="DEC1 MUX" val="ADC1"/>
+            <ctl name="ADC1 Volume" val="4"/>
+        </path>
+    </device>
+
+    <!-- The camcorder records from the handset microphone too -->
+    <device name="back mic">
+        <path name="on">
+            <ctl name="DEC1 MUX" val="ADC1"/>
+            <ctl name="ADC1 Volume" val="4"/>
+        </path>
+    </device>
+
+    <!-- Headset microphone on AMIC2 -->
+    <device name="headset_in">
+        <path name="on">
+            <ctl name="ADC2 MUX" val="INP2"/>
+            <ctl name="DEC1 MUX" val="ADC2"/>
+            <ctl name="ADC2 Volume" val="4"/>
+        </path>
+    </device>
+
+    <stream type="pcm" dir="out" card="0" device="0"
+            rate="48000" period_size="960" period_count="4">
+    </stream>
+
+    <stream type="pcm" dir="in" card="0" device="1"
+            rate="48000" period_size="960" period_count="4">
+        <enable path="pcm_in_en"/>
+        <disable path="pcm_in_dis"/>
+    </stream>
+
+    <!--
+         Call volume and microphone mute: the volume moves the digital gain
+         of the paths a call plays on, the DSP mutes the microphone of calls.
+    -->
+    <stream name="global" type="hw" dir="out">
+        <set name="voice volume ctls"
+             val="RX1 Digital Volume,RX2 Digital Volume"/>
+        <set name="voice volume max db" val="6"/>
+        <set name="voice volume range db" val="30"/>
+        <set name="voice mute ctl" val="Voice Tx Mute"/>
+    </stream>
+
+    <!--
+         Voice calls: the modem and the DSP carry the audio. The HAL opens
+         both directions of the front end of the session the radio interface
+         layer names (vsid, in hex); the output device paths pick its back
+         end.
+    -->
+    <stream name="voice call 11C05000" type="hw" dir="out">
+        <enable path="voice_mmode1_en"/>
+        <disable path="voice_mmode1_dis"/>
+        <set name="card" val="0"/>
+        <set name="device" val="4"/>
+    </stream>
+
+    <stream name="voice call mic" type="hw" dir="in">
+    </stream>
+</audiohal>
