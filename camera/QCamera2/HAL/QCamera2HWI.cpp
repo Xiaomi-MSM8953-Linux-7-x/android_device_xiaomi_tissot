@@ -41,7 +41,6 @@
 #include "cutils/native_handle.h"
 
 // Camera definitions
-#include "android/QCamera2External.h"
 #include "QCamera2HWI.h"
 #include "QCameraBufferMaps.h"
 #include "QCameraFlash.h"
@@ -1959,9 +1958,7 @@ int QCamera2HardwareInterface::openCamera()
     property_get("service.bootanim.exit", value, "0");
     if (atoi(value) == 1) {
         pthread_mutex_lock(&gCamLock);
-        if (gNumCameraSessions++ == 0) {
-            setCameraLaunchStatus(true);
-        }
+        gNumCameraSessions++;
         pthread_mutex_unlock(&gCamLock);
     }
 
@@ -2282,9 +2279,7 @@ int QCamera2HardwareInterface::closeCamera()
     property_get("service.bootanim.exit", value, "0");
     if (atoi(value) == 1) {
         pthread_mutex_lock(&gCamLock);
-        if (--gNumCameraSessions == 0) {
-            setCameraLaunchStatus(false);
-        }
+        gNumCameraSessions--;
         pthread_mutex_unlock(&gCamLock);
     }
 

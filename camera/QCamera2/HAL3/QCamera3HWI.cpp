@@ -50,7 +50,6 @@
 #include "qdMetaData.h"
 
 // Camera dependencies
-#include "android/QCamera3External.h"
 #include "util/QCameraFlash.h"
 #include "QCamera3HWI.h"
 #include "QCamera3VendorTags.h"
@@ -797,9 +796,7 @@ int QCamera3HardwareInterface::openCamera()
     property_get("service.bootanim.exit", value, "0");
     if (atoi(value) == 1) {
         pthread_mutex_lock(&gCamLock);
-        if (gNumCameraSessions++ == 0) {
-            setCameraLaunchStatus(true);
-        }
+        gNumCameraSessions++;
         pthread_mutex_unlock(&gCamLock);
     }
 
@@ -905,9 +902,7 @@ int QCamera3HardwareInterface::closeCamera()
     property_get("service.bootanim.exit", value, "0");
     if (atoi(value) == 1) {
         pthread_mutex_lock(&gCamLock);
-        if (--gNumCameraSessions == 0) {
-            setCameraLaunchStatus(false);
-        }
+        gNumCameraSessions--;
         pthread_mutex_unlock(&gCamLock);
     }
 

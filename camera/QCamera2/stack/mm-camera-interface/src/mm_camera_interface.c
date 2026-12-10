@@ -1775,6 +1775,37 @@ void sort_camera_info(int num_cam)
 }
 
 /*===========================================================================
+ * FUNCTION   : mm_camera_open_media_dev
+ *
+ * DESCRIPTION: open a media device. The kernel registers the media device
+ *              of a sensor when the daemon probes it, and ueventd makes
+ *              the node some time later: wait for the node of a device
+ *              the kernel already has, or the sensor is not counted.
+ *
+ * PARAMETERS :
+ *   @dev_name : path of the node
+ *   @idx      : number of the media device
+ *
+ * RETURN     : file descriptor, negative when there is no such device
+ *==========================================================================*/
+static int mm_camera_open_media_dev(const char *dev_name, int idx)
+{
+    char sys_name[48];
+    int fd, i;
+
+    snprintf(sys_name, sizeof(sys_name), "/sys/bus/media/devices/media%d", idx);
+    for (i = 0; i < 100; i++) {
+        fd = open(dev_name, O_RDWR | O_NONBLOCK);
+        if (fd >= 0 || access(sys_name, F_OK) != 0)
+            return fd;
+        if (i == 0)
+            LOGI("waiting for the node of media%d", idx);
+        usleep(50000);
+    }
+    return fd;
+}
+
+/*===========================================================================
  * FUNCTION   : get_num_of_cameras
  *
  * DESCRIPTION: get number of cameras
@@ -1897,7 +1928,7 @@ uint8_t get_num_of_cameras()
         char dev_name[32];
 
         snprintf(dev_name, sizeof(dev_name), "/dev/media%d", num_media_devices);
-        dev_fd = open(dev_name, O_RDWR | O_NONBLOCK);
+        dev_fd = mm_camera_open_media_dev(dev_name, num_media_devices);
         if (dev_fd < 0) {
             LOGD("Done discovering media devices: %s\n", strerror(errno));
             break;

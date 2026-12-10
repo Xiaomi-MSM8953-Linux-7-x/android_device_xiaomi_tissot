@@ -46,8 +46,8 @@ PRODUCT_COPY_FILES += \
 # Camera
 # The Qualcomm camera HAL needs the camera_v2 UAPI headers, which the mainline
 # kernel does not have yet
-#PRODUCT_PACKAGES += \
-#    camera.msm8953
+PRODUCT_PACKAGES += \
+    camera.msm8953
 
 # ConsumerIr
 PRODUCT_PACKAGES += \

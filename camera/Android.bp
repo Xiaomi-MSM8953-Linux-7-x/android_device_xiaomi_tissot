@@ -89,7 +89,7 @@ cc_library_shared {
     header_libs: [
         "camera_common_headers",
         "display_headers",
-        "generated_kernel_headers",
+        "tissot_camera_kernel_headers",
         "libhardware_headers",
         "media_plugin_headers",
     ],
@@ -141,7 +141,7 @@ cc_library_shared {
 
     header_libs: [
         "camera_common_headers",
-        "generated_kernel_headers",
+        "tissot_camera_kernel_headers",
         "libion_headers",
         "libqomx_core_headers",
         "libutils_headers",
@@ -214,6 +214,7 @@ cc_library_shared {
     ],
 
     include_dirs: [
+        "external/minigbm/cros_gralloc",
         "system/memory/libion/include_legacy",
         "system/memory/libion/kernel-headers",
     ],
@@ -221,7 +222,7 @@ cc_library_shared {
     header_libs: [
         "camera_common_headers",
         "display_headers",
-        "generated_kernel_headers",
+        "tissot_camera_kernel_headers",
         "libandroid_sensor_headers",
         "libcutils_headers",
         "libhardware_headers",
@@ -245,7 +246,6 @@ cc_library_shared {
         "libmmcamera_interface",
         "libmmjpeg_interface",
         "libqdMetaData",
-        "libqservice",
         "libsync",
         "libui",
         "libutils",
