@@ -234,9 +234,11 @@
          internal codec, in steps of 1 dB, up to 6 dB above their gain
          outside calls. The loudspeaker follows the digital volume of the
          MAX98927, in steps of 0.25 dB: a call only turns it down from the
-         level media plays at, by up to 12 of the 14 dB the control has
-         below that level. All of them move together, whichever output the
-         call is on.
+         level media plays at, over the 14 dB the control has below that
+         level. Android never asks for less than a fifth of the volume, the
+         lowest of the five steps of a call, so a range of 17 dB puts that
+         step at the bottom of the control, 3.4 dB a step. All of them move
+         together, whichever output the call is on.
     -->
     <stream name="global" type="hw" dir="out">
         <set name="voice volume ctls"
@@ -245,7 +247,7 @@
         <set name="voice volume range db" val="30"/>
         <set name="voice volume atten ctls" val="Digital Volume"/>
         <set name="voice volume atten steps per db" val="4"/>
-        <set name="voice volume atten range db" val="12"/>
+        <set name="voice volume atten range db" val="17"/>
         <set name="voice mute ctl" val="Voice Tx Mute"/>
     </stream>
 
