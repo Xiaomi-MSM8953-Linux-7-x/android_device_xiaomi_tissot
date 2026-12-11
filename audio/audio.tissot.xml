@@ -21,9 +21,24 @@
      Playback runs from MultiMedia1 (pcm 0), capture into MultiMedia2
      (pcm 1). The earpiece and the headphones are on the internal codec
      behind PRI_MI2S_RX, the loudspeaker is the MAX98927 on QUIN_MI2S_RX
-     and the microphones come in on TERT_MI2S_TX. The output device paths
-     therefore switch the back end of the DSP along with the codec route,
-     for the media stream and for the voice call session alike.
+     and the microphones come in on TERT_MI2S_TX. The output devices
+     therefore pick the back end of the DSP along with the codec route.
+
+     The back end is picked per stream, in the paths the streams enable
+     and disable on their devices ("pcm_out_en", "voice_mmode1_en"), not in
+     the "on" and "off" paths of the devices. TinyHAL counts the users of
+     a device and applies "on" for the first and "off" for the last: during
+     a call the playback stream and the call both use the output device,
+     and when they move from one device to another, the "on" of the new
+     device comes before the "off" of the old one. An "off" path must
+     therefore only undo what no other device sets, or moving between two
+     devices of the same back end (headset and earpiece) would switch off
+     what the new device has just switched on. The paths of a stream are
+     applied in order, the old device before the new one.
+
+     Taking the call off a back end stops it in the DSP, and putting it on
+     one starts it there, see q6voice: this is how it gets from the earpiece
+     to the loudspeaker.
 
      q6asm-dai only takes periods and buffers in steps of 480 frames, so the
      streams ask for such a size.
@@ -67,26 +82,37 @@
             <ctl name="RX1 MIX1 INP1" val="RX1"/>
             <ctl name="RDAC2 MUX" val="RX1"/>
             <ctl name="EAR_S" val="Switch"/>
-            <ctl name="PRI_MI2S_RX Audio Mixer MultiMedia1" val="1"/>
-            <ctl name="PRI_MI2S_RX Voice Mixer VoiceMMode1" val="1"/>
         </path>
         <path name="off">
-            <ctl name="PRI_MI2S_RX Voice Mixer VoiceMMode1" val="0"/>
-            <ctl name="PRI_MI2S_RX Audio Mixer MultiMedia1" val="0"/>
             <ctl name="EAR_S" val="ZERO"/>
-            <ctl name="RX1 MIX1 INP1" val="ZERO"/>
+        </path>
+        <path name="pcm_out_en">
+            <ctl name="PRI_MI2S_RX Audio Mixer MultiMedia1" val="1"/>
+        </path>
+        <path name="pcm_out_dis">
+            <ctl name="PRI_MI2S_RX Audio Mixer MultiMedia1" val="0"/>
+        </path>
+        <path name="voice_mmode1_en">
+            <ctl name="PRI_MI2S_RX Voice Mixer VoiceMMode1" val="1"/>
+        </path>
+        <path name="voice_mmode1_dis">
+            <ctl name="PRI_MI2S_RX Voice Mixer VoiceMMode1" val="0"/>
         </path>
     </device>
 
     <!-- The MAX98927 takes both channels and plays their mix -->
     <device name="speaker">
-        <path name="on">
+        <path name="pcm_out_en">
             <ctl name="QUIN_MI2S_RX Audio Mixer MultiMedia1" val="1"/>
+        </path>
+        <path name="pcm_out_dis">
+            <ctl name="QUIN_MI2S_RX Audio Mixer MultiMedia1" val="0"/>
+        </path>
+        <path name="voice_mmode1_en">
             <ctl name="QUIN_MI2S_RX Voice Mixer VoiceMMode1" val="1"/>
         </path>
-        <path name="off">
+        <path name="voice_mmode1_dis">
             <ctl name="QUIN_MI2S_RX Voice Mixer VoiceMMode1" val="0"/>
-            <ctl name="QUIN_MI2S_RX Audio Mixer MultiMedia1" val="0"/>
         </path>
     </device>
 
@@ -97,16 +123,22 @@
             <ctl name="RDAC2 MUX" val="RX2"/>
             <ctl name="HPHL" val="Switch"/>
             <ctl name="HPHR" val="Switch"/>
-            <ctl name="PRI_MI2S_RX Audio Mixer MultiMedia1" val="1"/>
-            <ctl name="PRI_MI2S_RX Voice Mixer VoiceMMode1" val="1"/>
         </path>
         <path name="off">
-            <ctl name="PRI_MI2S_RX Voice Mixer VoiceMMode1" val="0"/>
-            <ctl name="PRI_MI2S_RX Audio Mixer MultiMedia1" val="0"/>
             <ctl name="HPHL" val="ZERO"/>
             <ctl name="HPHR" val="ZERO"/>
-            <ctl name="RX1 MIX1 INP1" val="ZERO"/>
-            <ctl name="RX2 MIX1 INP1" val="ZERO"/>
+        </path>
+        <path name="pcm_out_en">
+            <ctl name="PRI_MI2S_RX Audio Mixer MultiMedia1" val="1"/>
+        </path>
+        <path name="pcm_out_dis">
+            <ctl name="PRI_MI2S_RX Audio Mixer MultiMedia1" val="0"/>
+        </path>
+        <path name="voice_mmode1_en">
+            <ctl name="PRI_MI2S_RX Voice Mixer VoiceMMode1" val="1"/>
+        </path>
+        <path name="voice_mmode1_dis">
+            <ctl name="PRI_MI2S_RX Voice Mixer VoiceMMode1" val="0"/>
         </path>
     </device>
 
@@ -117,16 +149,22 @@
             <ctl name="RDAC2 MUX" val="RX2"/>
             <ctl name="HPHL" val="Switch"/>
             <ctl name="HPHR" val="Switch"/>
-            <ctl name="PRI_MI2S_RX Audio Mixer MultiMedia1" val="1"/>
-            <ctl name="PRI_MI2S_RX Voice Mixer VoiceMMode1" val="1"/>
         </path>
         <path name="off">
-            <ctl name="PRI_MI2S_RX Voice Mixer VoiceMMode1" val="0"/>
-            <ctl name="PRI_MI2S_RX Audio Mixer MultiMedia1" val="0"/>
             <ctl name="HPHL" val="ZERO"/>
             <ctl name="HPHR" val="ZERO"/>
-            <ctl name="RX1 MIX1 INP1" val="ZERO"/>
-            <ctl name="RX2 MIX1 INP1" val="ZERO"/>
+        </path>
+        <path name="pcm_out_en">
+            <ctl name="PRI_MI2S_RX Audio Mixer MultiMedia1" val="1"/>
+        </path>
+        <path name="pcm_out_dis">
+            <ctl name="PRI_MI2S_RX Audio Mixer MultiMedia1" val="0"/>
+        </path>
+        <path name="voice_mmode1_en">
+            <ctl name="PRI_MI2S_RX Voice Mixer VoiceMMode1" val="1"/>
+        </path>
+        <path name="voice_mmode1_dis">
+            <ctl name="PRI_MI2S_RX Voice Mixer VoiceMMode1" val="0"/>
         </path>
     </device>
 
@@ -157,6 +195,8 @@
 
     <stream type="pcm" dir="out" card="0" device="0"
             rate="48000" period_size="960" period_count="4">
+        <enable path="pcm_out_en"/>
+        <disable path="pcm_out_dis"/>
     </stream>
 
     <stream type="pcm" dir="in" card="0" device="1"
@@ -180,8 +220,9 @@
     <!--
          Voice calls: the modem and the DSP carry the audio. The HAL opens
          both directions of the front end of the session the radio interface
-         layer names (vsid, in hex); the output device paths pick its back
-         end.
+         layer names (vsid, in hex). Its paths of the output devices pick
+         the back end the call plays on, the global ones the back end of
+         the microphones.
     -->
     <stream name="voice call 11C05000" type="hw" dir="out">
         <enable path="voice_mmode1_en"/>
