@@ -55,7 +55,9 @@
             <ctl name="RX1 Digital Volume" val="84"/>
             <ctl name="RX2 Digital Volume" val="84"/>
             <ctl name="TX1 Digital Volume" val="84"/>
+            <ctl name="TX2 Digital Volume" val="84"/>
             <ctl name="CIC1 MUX" val="AMIC"/>
+            <ctl name="CIC2 MUX" val="AMIC"/>
             <ctl name="Boost Output Voltage" val="8.5V"/>
             <ctl name="Speaker Volume" val="5"/>
             <ctl name="Digital Volume" val="56"/>
@@ -168,11 +170,28 @@
         </path>
     </device>
 
+    <!--
+         The microphones. The back end always runs in stereo, with the
+         first decimator of the codec in the left channel and the second
+         one in the right channel, where the stock configuration runs it
+         in mono for one microphone. Both decimators therefore take the
+         microphone. With the right channel left silent, a stereo recording
+         has its sound on the left only, and whatever makes one channel of
+         the two in the DSP (a mono recording, the vocproc of a call, which
+         has one microphone on a port of two channels) may halve the level
+         by mixing them.
+
+         The amplifier gain is the one of the stock mixer paths ("adc1",
+         "adc2": 6). There is no calibration to add gain in the DSP as the
+         stock HAL does, so the level stays below the one of stock.
+    -->
+
     <!-- Handset microphone on AMIC1 -->
     <device name="mic">
         <path name="on">
             <ctl name="DEC1 MUX" val="ADC1"/>
-            <ctl name="ADC1 Volume" val="4"/>
+            <ctl name="DEC2 MUX" val="ADC1"/>
+            <ctl name="ADC1 Volume" val="6"/>
         </path>
     </device>
 
@@ -180,7 +199,8 @@
     <device name="back mic">
         <path name="on">
             <ctl name="DEC1 MUX" val="ADC1"/>
-            <ctl name="ADC1 Volume" val="4"/>
+            <ctl name="DEC2 MUX" val="ADC1"/>
+            <ctl name="ADC1 Volume" val="6"/>
         </path>
     </device>
 
@@ -189,7 +209,8 @@
         <path name="on">
             <ctl name="ADC2 MUX" val="INP2"/>
             <ctl name="DEC1 MUX" val="ADC2"/>
-            <ctl name="ADC2 Volume" val="4"/>
+            <ctl name="DEC2 MUX" val="ADC2"/>
+            <ctl name="ADC2 Volume" val="6"/>
         </path>
     </device>
 
