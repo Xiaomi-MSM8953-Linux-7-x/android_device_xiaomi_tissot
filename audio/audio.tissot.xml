@@ -230,24 +230,29 @@
          Call volume and microphone mute: the volume moves the digital gain
          of the paths a call plays on, the DSP mutes the microphone of calls.
 
+         The stock calibration steps a call 5 dB a step, 20 dB from the
+         highest of the five steps to the lowest, on the earpiece and on
+         the loudspeaker alike. Android never asks for less than a fifth
+         of the volume, the lowest step, so a range of 25 dB gives that.
+
          The earpiece and the headphones follow the digital gains of the
          internal codec, in steps of 1 dB, up to 6 dB above their gain
          outside calls. The loudspeaker follows the digital volume of the
          MAX98927, in steps of 0.25 dB: a call only turns it down from the
-         level media plays at, over the 14 dB the control has below that
-         level. Android never asks for less than a fifth of the volume, the
-         lowest of the five steps of a call, so a range of 17 dB puts that
-         step at the bottom of the control, 3.4 dB a step. All of them move
-         together, whichever output the call is on.
+         level media plays at, and the control has 14 dB below that level.
+         The analogue gain of the amplifier, 3 dB a step, takes the rest.
+         All of them move together, whichever output the call is on.
     -->
     <stream name="global" type="hw" dir="out">
         <set name="voice volume ctls"
              val="RX1 Digital Volume,RX2 Digital Volume"/>
         <set name="voice volume max db" val="6"/>
-        <set name="voice volume range db" val="30"/>
+        <set name="voice volume range db" val="25"/>
         <set name="voice volume atten ctls" val="Digital Volume"/>
         <set name="voice volume atten steps per db" val="4"/>
-        <set name="voice volume atten range db" val="17"/>
+        <set name="voice volume atten range db" val="25"/>
+        <set name="voice volume atten coarse ctl" val="Speaker Volume"/>
+        <set name="voice volume atten coarse step db" val="3"/>
         <set name="voice mute ctl" val="Voice Tx Mute"/>
     </stream>
 
